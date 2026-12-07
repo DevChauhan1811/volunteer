@@ -1,17 +1,14 @@
 package com.volunteer.view.auth;
 
 import com.volunteer.config.UserSession;
-import com.volunteer.model.Admin;
-import com.volunteer.model.Organization;
+import com.volunteer.exception.UnauthorizedException;
 import com.volunteer.model.User;
-import com.volunteer.model.Volunteer;
 import com.volunteer.service.UserService;
 import com.volunteer.service.impl.UserServiceImpl;
-import com.volunteer.view.admin.AdminDashboard;
+import com.volunteer.view.common.PortalNavigator;
 import com.volunteer.view.common.ToastNotification;
+import com.volunteer.view.common.UIExceptionHandler;
 import com.volunteer.view.common.UITheme;
-import com.volunteer.view.organization.OrganizationDashboard;
-import com.volunteer.view.volunteer.VolunteerDashboard;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -35,6 +32,7 @@ import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.util.concurrent.ExecutionException;
 
 /**
  * Modern authentication screen featuring two-column hero branding layout,
@@ -296,16 +294,18 @@ public class LoginFrame extends JFrame {
 
                     dispose(); // Close login window
 
-                    // Role-Based Navigation Routing
-                    switch (authenticatedUser.getRole()) {
-                        case ADMIN -> new AdminDashboard((Admin) authenticatedUser).setVisible(true);
-                        case ORGANIZATION -> new OrganizationDashboard((Organization) authenticatedUser).setVisible(true);
-                        case VOLUNTEER -> new VolunteerDashboard((Volunteer) authenticatedUser).setVisible(true);
-                    }
-                } catch (Exception ex) {
-                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
+                    // Polymorphic Interface-Driven Portal Routing
+                    PortalNavigator.createDashboardFor(authenticatedUser).setVisible(true);
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
                     statusLabel.setForeground(UITheme.DANGER);
-                    statusLabel.setText(cause.getMessage());
+                    statusLabel.setText("Authentication was interrupted.");
+                } catch (ExecutionException ex) {
+                    statusLabel.setForeground(UITheme.DANGER);
+                    statusLabel.setText(UIExceptionHandler.extractMessage(ex));
+                } catch (UnauthorizedException ex) {
+                    statusLabel.setForeground(UITheme.DANGER);
+                    statusLabel.setText(ex.getMessage());
                 }
             }
         };

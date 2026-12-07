@@ -9,4 +9,14 @@ public class UnauthorizedException extends PlatformException {
     public UnauthorizedException(String message) {
         super(message);
     }
+
+    @Override
+    public int getHttpStatusCode() {
+        return 403;
+    }
+
+    @Override
+    public String getDomainErrorCode() {
+        return "ACCESS_DENIED";
+    }
 }

@@ -1,19 +1,24 @@
 package com.volunteer.model;
 
+import com.volunteer.model.contract.Identifiable;
+import com.volunteer.model.contract.PortalCapable;
+import com.volunteer.model.contract.Reportable;
 import com.volunteer.model.enums.AccountStatus;
 import com.volunteer.model.enums.Role;
 
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
  * Abstract base class representing a User in the system.
- * Demonstrates OOP Inheritance and Polymorphism.
+ * Demonstrates OOP Inheritance, Interface-Driven Design, and Polymorphism.
  * Specific user roles (Admin, Organization, Volunteer) extend this class
  * and provide role-specific polymorphic behavior.
  */
-public abstract class User {
+public abstract class User implements Identifiable<Long>, PortalCapable, Reportable {
 
     protected Long id;
     protected String fullName;
@@ -58,12 +63,44 @@ public abstract class User {
     public abstract List<String> getPermittedCapabilities();
 
     /**
+     * Evaluates whether this user has administrative or ownership authority over the given organization ID.
+     * Subclasses override polymorphically instead of callers using instanceof chains.
+     */
+    public boolean canManageOrganization(Long targetOrganizationId) {
+        return false;
+    }
+
+    /**
      * Evaluates whether this user type has permission to execute a specific action key.
      *
      * @param actionKey the identifier of the operation to perform
      * @return true if permitted; false otherwise
      */
-    public abstract boolean canPerformAction(String actionKey);
+    @Override
+    public boolean canPerformAction(String actionKey) {
+        if (actionKey == null) {
+            return false;
+        }
+        return getPermittedCapabilities().contains(actionKey.trim().toUpperCase());
+    }
+
+    @Override
+    public String toSummaryLine() {
+        return String.format("[%s #%d] %s <%s> (%s)",
+                getRole(), getId(), getFullName(), getEmail(), getAccountStatus());
+    }
+
+    @Override
+    public Map<String, Object> toSummaryMap() {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("id", id);
+        map.put("fullName", fullName);
+        map.put("email", email);
+        map.put("role", role != null ? role.name() : null);
+        map.put("portalKey", getPortalKey());
+        map.put("status", accountStatus != null ? accountStatus.name() : null);
+        return map;
+    }
 
     /**
      * Returns the hex color string representing this user role's badge in the GUI.

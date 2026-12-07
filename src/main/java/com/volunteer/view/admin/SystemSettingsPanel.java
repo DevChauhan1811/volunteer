@@ -167,10 +167,12 @@ public class SystemSettingsPanel extends JPanel {
                     orgApprovalCheck.setSelected(orgApproval);
                     allowHourSubmissionCheck.setSelected(allowHours);
                     statusLabel.setText("Settings up to date");
-                } catch (Exception ex) {
+                } catch (InterruptedException ex) {
+                    statusLabel.setText("Load interrupted");
+                    com.volunteer.view.common.UIExceptionHandler.handleInterruption(SystemSettingsPanel.this, ex);
+                } catch (java.util.concurrent.ExecutionException ex) {
                     statusLabel.setText("Failed loading settings");
-                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                    ToastNotification.showError(SystemSettingsPanel.this, "Error: " + cause.getMessage());
+                    com.volunteer.view.common.UIExceptionHandler.handleExecutionException(SystemSettingsPanel.this, "Error", ex);
                 }
             }
         };
@@ -205,10 +207,12 @@ public class SystemSettingsPanel extends JPanel {
                     get();
                     statusLabel.setText("Saved successfully");
                     ToastNotification.showSuccess(SystemSettingsPanel.this, "System settings updated successfully!");
-                } catch (Exception ex) {
+                } catch (InterruptedException ex) {
+                    statusLabel.setText("Save interrupted");
+                    com.volunteer.view.common.UIExceptionHandler.handleInterruption(SystemSettingsPanel.this, ex);
+                } catch (java.util.concurrent.ExecutionException ex) {
                     statusLabel.setText("Save failed");
-                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                    ToastNotification.showError(SystemSettingsPanel.this, cause.getMessage());
+                    com.volunteer.view.common.UIExceptionHandler.handleExecutionException(SystemSettingsPanel.this, null, ex);
                 }
             }
         };

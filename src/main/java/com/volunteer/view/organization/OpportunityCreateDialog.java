@@ -280,9 +280,10 @@ public class OpportunityCreateDialog extends JDialog {
                             "Opportunity updated successfully!");
                     if (onSuccessCallback != null) onSuccessCallback.run();
                     dispose();
-                } catch (Exception ex) {
-                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                    ToastNotification.showError(OpportunityCreateDialog.this, cause.getMessage());
+                } catch (InterruptedException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleInterruption(OpportunityCreateDialog.this, ex);
+                } catch (java.util.concurrent.ExecutionException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleExecutionException(OpportunityCreateDialog.this, null, ex);
                 }
             }
         };

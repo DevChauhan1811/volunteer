@@ -282,10 +282,12 @@ public class OpportunityModerationPanel extends JPanel {
                     } else {
                         updateInspector();
                     }
-                } catch (Exception ex) {
+                } catch (InterruptedException ex) {
+                    statusLabel.setText("Load interrupted.");
+                    com.volunteer.view.common.UIExceptionHandler.handleInterruption(OpportunityModerationPanel.this, ex);
+                } catch (java.util.concurrent.ExecutionException ex) {
                     statusLabel.setText("Failed loading opportunities.");
-                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                    ToastNotification.showError(OpportunityModerationPanel.this, "Error fetching listings: " + cause.getMessage());
+                    com.volunteer.view.common.UIExceptionHandler.handleExecutionException(OpportunityModerationPanel.this, "Error fetching listings", ex);
                 }
             }
         };
@@ -352,9 +354,10 @@ public class OpportunityModerationPanel extends JPanel {
                     get();
                     ToastNotification.showSuccess(OpportunityModerationPanel.this, successMsg);
                     loadOpportunitiesAsync();
-                } catch (Exception ex) {
-                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                    ToastNotification.showError(OpportunityModerationPanel.this, cause.getMessage());
+                } catch (InterruptedException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleInterruption(OpportunityModerationPanel.this, ex);
+                } catch (java.util.concurrent.ExecutionException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleExecutionException(OpportunityModerationPanel.this, null, ex);
                 }
             }
         };

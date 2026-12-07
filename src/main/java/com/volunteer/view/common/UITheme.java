@@ -73,7 +73,7 @@ public final class UITheme {
             UIManager.put("Table.selectionBackground", PRIMARY_LIGHT);
             UIManager.put("Table.selectionForeground", TEXT_MAIN);
             UIManager.put("Table.rowHeight", 34);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             System.err.println("Could not initialize FlatLaf look and feel: " + e.getMessage());
         }
     }

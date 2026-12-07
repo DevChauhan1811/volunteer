@@ -263,7 +263,7 @@ public class VolBrowseOpportunitiesPanel extends JPanel {
                     errorMsg = "You are already registered for this opportunity.";
                 } catch (CapacityExceededException ex) {
                     errorMsg = "Sorry, this opportunity is now full.";
-                } catch (Exception ex) {
+                } catch (com.volunteer.exception.PlatformException ex) {
                     errorMsg = "Sign-up failed: " + ex.getMessage();
                 }
                 return null;
@@ -314,10 +314,12 @@ public class VolBrowseOpportunitiesPanel extends JPanel {
                         });
                     }
                     statusLabel.setText(list.size() + " opportunity(ies) available");
-                } catch (Exception ex) {
+                } catch (InterruptedException ex) {
+                    statusLabel.setText("Load interrupted");
+                    com.volunteer.view.common.UIExceptionHandler.handleInterruption(VolBrowseOpportunitiesPanel.this, ex);
+                } catch (java.util.concurrent.ExecutionException ex) {
                     statusLabel.setText("Error loading opportunities");
-                    ToastNotification.showError(VolBrowseOpportunitiesPanel.this,
-                            "Failed to load opportunities: " + ex.getMessage());
+                    com.volunteer.view.common.UIExceptionHandler.handleExecutionException(VolBrowseOpportunitiesPanel.this, "Failed to load opportunities", ex);
                 }
                 showDetail(-1);
             }

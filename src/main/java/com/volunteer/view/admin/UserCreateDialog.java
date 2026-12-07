@@ -156,9 +156,10 @@ public class UserCreateDialog extends JDialog {
                         onSuccessCallback.run();
                     }
                     dispose();
-                } catch (Exception ex) {
-                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                    ToastNotification.showError(UserCreateDialog.this, cause.getMessage());
+                } catch (InterruptedException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleInterruption(UserCreateDialog.this, ex);
+                } catch (java.util.concurrent.ExecutionException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleExecutionException(UserCreateDialog.this, null, ex);
                 }
             }
         };

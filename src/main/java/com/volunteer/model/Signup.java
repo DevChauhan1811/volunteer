@@ -1,16 +1,20 @@
 package com.volunteer.model;
 
+import com.volunteer.model.contract.Identifiable;
+import com.volunteer.model.contract.Reportable;
 import com.volunteer.model.enums.RegistrationStatus;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 
 /**
  * Domain entity representing a volunteer registration for an opportunity.
  */
-public class Signup {
+public class Signup implements Identifiable<Long>, Reportable {
 
     private Long id;
     private Long volunteerId;
@@ -185,6 +189,23 @@ public class Signup {
     @Override
     public int hashCode() {
         return Objects.hash(id);
+    }
+
+    @Override
+    public String toSummaryLine() {
+        return String.format("Signup #%d: Volunteer #%d -> Opportunity #%d (%s)",
+                id, volunteerId, opportunityId, registrationStatus);
+    }
+
+    @Override
+    public Map<String, Object> toSummaryMap() {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("id", id);
+        map.put("volunteerId", volunteerId);
+        map.put("opportunityId", opportunityId);
+        map.put("status", registrationStatus != null ? registrationStatus.name() : null);
+        map.put("eventDate", eventDate != null ? eventDate.toString() : null);
+        return map;
     }
 
     @Override

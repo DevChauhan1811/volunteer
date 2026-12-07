@@ -250,10 +250,12 @@ public class OrgHoursVerificationPanel extends JPanel {
                     } else {
                         updateInspector();
                     }
-                } catch (Exception ex) {
+                } catch (InterruptedException ex) {
+                    statusLabel.setText("Load interrupted.");
+                    com.volunteer.view.common.UIExceptionHandler.handleInterruption(OrgHoursVerificationPanel.this, ex);
+                } catch (java.util.concurrent.ExecutionException ex) {
                     statusLabel.setText("Failed loading hours.");
-                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                    ToastNotification.showError(OrgHoursVerificationPanel.this, cause.getMessage());
+                    com.volunteer.view.common.UIExceptionHandler.handleExecutionException(OrgHoursVerificationPanel.this, null, ex);
                 }
             }
         };
@@ -290,9 +292,10 @@ public class OrgHoursVerificationPanel extends JPanel {
                     ToastNotification.showSuccess(OrgHoursVerificationPanel.this,
                         "Hours successfully " + status.name().toLowerCase() + " for " + selected.getVolunteerName());
                     loadHoursAsync();
-                } catch (Exception ex) {
-                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                    ToastNotification.showError(OrgHoursVerificationPanel.this, cause.getMessage());
+                } catch (InterruptedException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleInterruption(OrgHoursVerificationPanel.this, ex);
+                } catch (java.util.concurrent.ExecutionException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleExecutionException(OrgHoursVerificationPanel.this, null, ex);
                 }
             }
         };

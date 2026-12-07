@@ -175,9 +175,10 @@ public class OrgProfilePanel extends JPanel {
                 try {
                     get();
                     ToastNotification.showSuccess(OrgProfilePanel.this, "Profile updated successfully!");
-                } catch (Exception ex) {
-                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                    ToastNotification.showError(OrgProfilePanel.this, cause.getMessage());
+                } catch (InterruptedException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleInterruption(OrgProfilePanel.this, ex);
+                } catch (java.util.concurrent.ExecutionException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleExecutionException(OrgProfilePanel.this, null, ex);
                 }
             }
         };

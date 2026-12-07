@@ -29,6 +29,21 @@ public class Admin extends User {
     // ====================================================================
 
     @Override
+    public String getPortalKey() {
+        return "admin";
+    }
+
+    @Override
+    public String getDashboardTitle() {
+        return "System Governance & Moderation Console";
+    }
+
+    @Override
+    public boolean canManageOrganization(Long targetOrganizationId) {
+        return targetOrganizationId != null;
+    }
+
+    @Override
     public String getDashboardWelcomeMessage() {
         return "Welcome, Administrator " + fullName + "! Platform moderation, user management, and system settings are active.";
     }
@@ -44,12 +59,6 @@ public class Admin extends User {
             "VIEW_STATISTICS",
             "DEACTIVATE_USER"
         );
-    }
-
-    @Override
-    public boolean canPerformAction(String actionKey) {
-        if (actionKey == null) return false;
-        return getPermittedCapabilities().contains(actionKey.trim().toUpperCase());
     }
 
     @Override

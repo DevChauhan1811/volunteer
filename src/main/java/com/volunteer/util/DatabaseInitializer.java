@@ -45,9 +45,9 @@ public final class DatabaseInitializer {
                 }
             }
             System.out.println("[DB-INIT] Database and tables created successfully!");
-        } catch (Exception e) {
+        } catch (java.io.IOException | SQLException e) {
             System.err.println("[DB-INIT] Schema initialization failed: " + e.getMessage());
-            throw new SQLException(e);
+            throw new SQLException("Schema initialization failed", e);
         }
     }
 
@@ -89,22 +89,27 @@ public final class DatabaseInitializer {
                 long vol2 = insertUser(conn, "Bob Smith", "bob.smith@example.com", defaultPasswordHash, "VOLUNTEER", "ACTIVE");
                 long vol3 = insertUser(conn, "Clara Davis", "clara.davis@example.com", defaultPasswordHash, "VOLUNTEER", "ACTIVE");
 
-                // 4. Insert Opportunities
+                // 4. Insert Opportunities (relative to current date so listings remain active)
+                String d1 = java.time.LocalDate.now().plusDays(5).toString();
+                String d2 = java.time.LocalDate.now().plusDays(9).toString();
+                String d3 = java.time.LocalDate.now().plusDays(14).toString();
+                String d4 = java.time.LocalDate.now().plusDays(21).toString();
+
                 long opp1 = insertOpportunity(conn, orgId1, "Community Tree Planting Drive",
                     "Join us to plant over 300 native saplings in Riverside Park to combat local urban heat.",
-                    "Environment", "2026-10-25", "09:00:00", "13:00:00", "Riverside Park, Sector 4", 25, "APPROVED", null);
+                    "Environment", d1, "09:00:00", "13:00:00", "Riverside Park, Sector 4", 25, "APPROVED", null);
 
                 long opp2 = insertOpportunity(conn, orgId2, "Weekend Grocery Packaging & Distribution",
                     "Sort, pack, and distribute weekly emergency food kits to elderly residents and families.",
-                    "Community Relief", "2026-10-26", "10:00:00", "14:00:00", "Metro Warehouse, 42 Elm Street", 15, "APPROVED", null);
+                    "Community Relief", d2, "10:00:00", "14:00:00", "Metro Warehouse, 42 Elm Street", 15, "APPROVED", null);
 
                 long opp3 = insertOpportunity(conn, orgId1, "Coastal Beach & Estuary Cleanup",
                     "Collection and sorting of marine plastic waste along North Shore coastline.",
-                    "Conservation", "2026-11-05", "08:30:00", "12:00:00", "North Shore Beach Pavilion", 30, "PENDING", null);
+                    "Conservation", d3, "08:30:00", "12:00:00", "North Shore Beach Pavilion", 30, "PENDING", null);
 
                 long opp4 = insertOpportunity(conn, orgId2, "Winter Warmth Clothing Drive",
                     "Inspect and sort donated winter coats, gloves, and blankets for shelters.",
-                    "Humanitarian", "2026-11-12", "11:00:00", "15:00:00", "Downtown Youth Center", 20, "APPROVED", null);
+                    "Humanitarian", d4, "11:00:00", "15:00:00", "Downtown Youth Center", 20, "APPROVED", null);
 
                 // 5. Insert Sample Signups
                 insertSignup(conn, vol1, opp1, "REGISTERED");
@@ -128,10 +133,10 @@ public final class DatabaseInitializer {
 
                 conn.commit();
                 System.out.println("[DB-INIT] Initial seed data successfully committed!");
-            } catch (Exception ex) {
+            } catch (SQLException | IllegalArgumentException ex) {
                 conn.rollback();
                 System.err.println("[DB-INIT] Error during seed insertion. Transaction rolled back: " + ex.getMessage());
-                throw new SQLException(ex);
+                throw new SQLException("Seed insertion failed", ex);
             } finally {
                 conn.setAutoCommit(true);
             }

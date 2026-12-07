@@ -33,4 +33,14 @@ public class DatabaseException extends PlatformException {
     public int getErrorCode() {
         return errorCode;
     }
+
+    @Override
+    public int getHttpStatusCode() {
+        return 500;
+    }
+
+    @Override
+    public String getDomainErrorCode() {
+        return "DATABASE_ERROR";
+    }
 }

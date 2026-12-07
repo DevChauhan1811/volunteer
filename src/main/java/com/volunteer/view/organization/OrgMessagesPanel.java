@@ -198,8 +198,10 @@ public class OrgMessagesPanel extends JPanel {
                     if (!list.isEmpty()) {
                         volunteerJList.setSelectedIndex(0);
                     }
-                } catch (Exception ex) {
-                    ToastNotification.showError(OrgMessagesPanel.this, "Failed loading participants.");
+                } catch (InterruptedException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleInterruption(OrgMessagesPanel.this, ex);
+                } catch (java.util.concurrent.ExecutionException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleExecutionException(OrgMessagesPanel.this, "Failed loading participants", ex);
                 }
             }
         };
@@ -241,8 +243,10 @@ public class OrgMessagesPanel extends JPanel {
                     javax.swing.SwingUtilities.invokeLater(() -> {
                         chatScrollPane.getVerticalScrollBar().setValue(chatScrollPane.getVerticalScrollBar().getMaximum());
                     });
-                } catch (Exception ex) {
-                    ToastNotification.showError(OrgMessagesPanel.this, "Failed loading conversation.");
+                } catch (InterruptedException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleInterruption(OrgMessagesPanel.this, ex);
+                } catch (java.util.concurrent.ExecutionException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleExecutionException(OrgMessagesPanel.this, "Failed loading conversation", ex);
                 }
             }
         };
@@ -310,9 +314,10 @@ public class OrgMessagesPanel extends JPanel {
                 try {
                     get();
                     loadConversationAsync();
-                } catch (Exception ex) {
-                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                    ToastNotification.showError(OrgMessagesPanel.this, cause.getMessage());
+                } catch (InterruptedException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleInterruption(OrgMessagesPanel.this, ex);
+                } catch (java.util.concurrent.ExecutionException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleExecutionException(OrgMessagesPanel.this, null, ex);
                 }
             }
         };

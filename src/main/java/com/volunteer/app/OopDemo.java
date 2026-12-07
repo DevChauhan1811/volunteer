@@ -1,52 +1,75 @@
 package com.volunteer.app;
 
 import com.volunteer.model.Admin;
+import com.volunteer.model.Opportunity;
 import com.volunteer.model.Organization;
 import com.volunteer.model.User;
 import com.volunteer.model.Volunteer;
+import com.volunteer.model.contract.PortalCapable;
+import com.volunteer.model.contract.Reportable;
 import com.volunteer.model.enums.AccountStatus;
+import com.volunteer.model.enums.ApprovalStatus;
+import com.volunteer.service.strategy.AvailabilityBalanceScoringStrategy;
+import com.volunteer.service.strategy.CompositeImpactScoringStrategy;
+import com.volunteer.service.strategy.OpportunityScoringStrategy;
+import com.volunteer.service.strategy.UrgencyFirstScoringStrategy;
 
-import java.util.ArrayList;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 /**
- * Diagnostic and evaluation demonstration class proving Criterion 1 (OOP Implementation):
- * 1. Inheritance: User is an abstract base class extended by Admin, Organization, and Volunteer.
- * 2. Polymorphism: Base class references (User u) dynamically invoke overridden methods at runtime.
- * 3. Collections & Generics: List<User> polymorphism traversal.
+ * Diagnostic demonstration class showcasing:
+ * 1. Inheritance & Abstract Base Class ({@link User} -> {@link Admin}, {@link Organization}, {@link Volunteer})
+ * 2. Interface-Driven Design ({@link PortalCapable}, {@link Reportable}, {@link OpportunityScoringStrategy})
+ * 3. Runtime Polymorphism & Strategy Pattern
  */
 public class OopDemo {
 
     public static void main(String[] args) {
         System.out.println("==========================================================");
-        System.out.println("  CRITERION 1: OOP IMPLEMENTATION & POLYMORPHISM DEMO");
+        System.out.println("  OOP, INTERFACE-DRIVEN DESIGN & POLYMORPHISM DEMO");
         System.out.println("==========================================================");
 
-        // Demonstrating Generics with List<User> storing polymorphically varied subclasses
-        List<User> userRoster = new ArrayList<>();
+        List<User> userRoster = List.of(
+                new Admin(1L, "Sarah Connor", "admin@platform.com", "hash_admin", AccountStatus.ACTIVE),
+                new Organization(2L, "EcoAction Society", "contact@ecoaction.org", "hash_org", AccountStatus.ACTIVE,
+                        10L, "EcoAction Society", "Community environmental protection", "contact@ecoaction.org"),
+                new Volunteer(3L, "David Miller", "david@example.com", "hash_vol", AccountStatus.ACTIVE)
+        );
 
-        // Instantiate subclasses via parent User references
-        User adminUser = new Admin(1L, "Sarah Connor", "admin@platform.com", "hash_admin", AccountStatus.ACTIVE);
-        User orgUser = new Organization(2L, "EcoAction Society", "contact@ecoaction.org", "hash_org", AccountStatus.ACTIVE,
-                                       10L, "EcoAction Society", "Community environmental protection", "contact@ecoaction.org");
-        User volUser = new Volunteer(3L, "David Miller", "david@example.com", "hash_vol", AccountStatus.ACTIVE);
+        for (PortalCapable actor : userRoster) {
+            System.out.println("\n[Portal: " + actor.getPortalKey() + " | Title: " + actor.getDashboardTitle() + "]");
+            System.out.println("  > Welcome Msg:  " + actor.getDashboardWelcomeMessage());
+            System.out.println("  > Badge Color:  " + actor.getRoleBadgeColorHex());
+            System.out.println("  > Capabilities: " + actor.getPermittedCapabilities());
+        }
 
-        userRoster.add(adminUser);
-        userRoster.add(orgUser);
-        userRoster.add(volUser);
+        Opportunity sampleOpp = new Opportunity(
+                101L, 10L, "Riverbank Reforestation", "Plant 200 native trees.", "Environment",
+                LocalDate.now().plusDays(3), LocalTime.of(9, 0), LocalTime.of(13, 0),
+                "Riverside Park", 20, ApprovalStatus.APPROVED
+        );
+        sampleOpp.setCurrentSignups(17);
 
-        // Runtime Polymorphism Demonstration:
-        // Notice how calling u.getDashboardWelcomeMessage() executes the SUBCLASS's specific implementation!
-        for (User u : userRoster) {
-            System.out.println("\n[Polymorphic Type: " + u.getClass().getSimpleName() + " (Role: " + u.getRole() + ")]");
-            System.out.println("  > Welcome Msg:  \"" + u.getDashboardWelcomeMessage() + "\"");
-            System.out.println("  > Badge Color:  " + u.getRoleBadgeColorHex());
-            System.out.println("  > Capabilities: " + u.getPermittedCapabilities());
+        List<Reportable> reportables = List.of(userRoster.get(0), userRoster.get(2), sampleOpp);
+        System.out.println("\n--- Polymorphic Reportable Summaries ---");
+        for (Reportable item : reportables) {
+            System.out.println("  • " + item.toSummaryLine());
+        }
 
-            // Testing role capability queries polymorphically
-            System.out.println("  > Can Manage Users?          " + u.canPerformAction("MANAGE_USERS"));
-            System.out.println("  > Can Post Opportunities?    " + u.canPerformAction("CREATE_OPPORTUNITY"));
-            System.out.println("  > Can Browse Opportunities?  " + u.canPerformAction("BROWSE_OPPORTUNITIES"));
+        List<OpportunityScoringStrategy> strategies = List.of(
+                new UrgencyFirstScoringStrategy(),
+                new AvailabilityBalanceScoringStrategy(),
+                new CompositeImpactScoringStrategy()
+        );
+        System.out.println("\n--- Polymorphic Scoring Strategies ---");
+        User volunteer = userRoster.get(2);
+        for (OpportunityScoringStrategy strategy : strategies) {
+            System.out.printf("  • [%s] Score: %.1f%% — %s%n",
+                    strategy.getDisplayName(),
+                    strategy.score(sampleOpp, volunteer),
+                    strategy.getMatchReason(sampleOpp, volunteer));
         }
 
         System.out.println("\n==========================================================");

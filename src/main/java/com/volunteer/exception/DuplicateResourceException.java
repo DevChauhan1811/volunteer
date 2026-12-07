@@ -9,4 +9,14 @@ public class DuplicateResourceException extends PlatformException {
     public DuplicateResourceException(String message) {
         super(message);
     }
+
+    @Override
+    public int getHttpStatusCode() {
+        return 409;
+    }
+
+    @Override
+    public String getDomainErrorCode() {
+        return "DUPLICATE_RESOURCE";
+    }
 }

@@ -1,16 +1,20 @@
 package com.volunteer.model;
 
+import com.volunteer.model.contract.Identifiable;
+import com.volunteer.model.contract.Reportable;
 import com.volunteer.model.enums.VerificationStatus;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 
 /**
  * Domain entity representing logged volunteer service hours.
  */
-public class VolunteerHours {
+public class VolunteerHours implements Identifiable<Long>, Reportable {
 
     private Long id;
     private Long volunteerId;
@@ -173,6 +177,24 @@ public class VolunteerHours {
     @Override
     public int hashCode() {
         return Objects.hash(id);
+    }
+
+    @Override
+    public String toSummaryLine() {
+        return String.format("Hours #%d: %.1f hrs on %s [%s]",
+                id, hoursWorked, getFormattedWorkDate(), verificationStatus);
+    }
+
+    @Override
+    public Map<String, Object> toSummaryMap() {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("id", id);
+        map.put("volunteerId", volunteerId);
+        map.put("opportunityId", opportunityId);
+        map.put("hoursWorked", hoursWorked);
+        map.put("workDate", workDate != null ? workDate.toString() : null);
+        map.put("verificationStatus", verificationStatus != null ? verificationStatus.name() : null);
+        return map;
     }
 
     @Override

@@ -1,17 +1,21 @@
 package com.volunteer.model;
 
+import com.volunteer.model.contract.Identifiable;
+import com.volunteer.model.contract.Reportable;
 import com.volunteer.model.enums.ApprovalStatus;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 
 /**
  * Domain entity representing a volunteer opportunity posted by an organization.
  */
-public class Opportunity {
+public class Opportunity implements Identifiable<Long>, Reportable {
 
     private Long id;
     private Long organizationId;
@@ -237,6 +241,25 @@ public class Opportunity {
     @Override
     public int hashCode() {
         return Objects.hash(id);
+    }
+
+    @Override
+    public String toSummaryLine() {
+        return String.format("Opportunity #%d: %s (%s) on %s | %d/%d slots filled [%s]",
+                id, title, category, getFormattedDate(), currentSignups, capacity, approvalStatus);
+    }
+
+    @Override
+    public Map<String, Object> toSummaryMap() {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("id", id);
+        map.put("title", title);
+        map.put("category", category);
+        map.put("eventDate", eventDate != null ? eventDate.toString() : null);
+        map.put("availableSlots", getAvailableSlots());
+        map.put("capacity", capacity);
+        map.put("approvalStatus", approvalStatus != null ? approvalStatus.name() : null);
+        return map;
     }
 
     @Override

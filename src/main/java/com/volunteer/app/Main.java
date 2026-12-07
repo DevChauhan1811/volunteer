@@ -38,8 +38,11 @@ public class Main {
                         com.volunteer.web.WebServer.startServer(8080);
                         System.out.println("Press Ctrl+C to terminate web server.");
                         Thread.currentThread().join();
-                    } catch (Exception e) {
-                        System.err.println("Web server error: " + e.getMessage());
+                    } catch (java.io.IOException e) {
+                        System.err.println("Web server I/O error: " + e.getMessage());
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        System.err.println("Web server interrupted.");
                     }
                     return;
                 }
@@ -50,7 +53,7 @@ public class Main {
         try {
             int port = com.volunteer.web.WebServer.startServer(8080);
             System.out.println("[WEB UI] Responsive Volunteer Web Platform available at: http://localhost:" + port);
-        } catch (Exception e) {
+        } catch (java.io.IOException e) {
             System.err.println("[WARN] Could not start embedded web server on port 8080: " + e.getMessage());
         }
 

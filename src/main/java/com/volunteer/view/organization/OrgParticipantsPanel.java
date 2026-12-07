@@ -169,8 +169,10 @@ public class OrgParticipantsPanel extends JPanel {
                         oppFilterCombo.addItem("#" + o.getId() + " " + o.getTitle());
                     }
                     loadSignupsAsync();
-                } catch (Exception ex) {
-                    ToastNotification.showError(OrgParticipantsPanel.this, "Failed loading filter options.");
+                } catch (InterruptedException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleInterruption(OrgParticipantsPanel.this, ex);
+                } catch (java.util.concurrent.ExecutionException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleExecutionException(OrgParticipantsPanel.this, "Failed loading filter options", ex);
                 }
             }
         };
@@ -234,10 +236,12 @@ public class OrgParticipantsPanel extends JPanel {
                     metricsLabel.setText(String.format("Registered: %d | Attended: %d | Completed: %d | No-Show: %d",
                         registered, attended, completed, noShow));
 
-                } catch (Exception ex) {
+                } catch (InterruptedException ex) {
+                    statusLabel.setText("Load interrupted.");
+                    com.volunteer.view.common.UIExceptionHandler.handleInterruption(OrgParticipantsPanel.this, ex);
+                } catch (java.util.concurrent.ExecutionException ex) {
                     statusLabel.setText("Failed loading roster.");
-                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                    ToastNotification.showError(OrgParticipantsPanel.this, cause.getMessage());
+                    com.volunteer.view.common.UIExceptionHandler.handleExecutionException(OrgParticipantsPanel.this, null, ex);
                 }
             }
         };
@@ -266,9 +270,10 @@ public class OrgParticipantsPanel extends JPanel {
                     ToastNotification.showSuccess(OrgParticipantsPanel.this,
                         "Updated status to " + newStatus.name() + " for " + selected.getVolunteerName());
                     loadSignupsAsync();
-                } catch (Exception ex) {
-                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                    ToastNotification.showError(OrgParticipantsPanel.this, cause.getMessage());
+                } catch (InterruptedException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleInterruption(OrgParticipantsPanel.this, ex);
+                } catch (java.util.concurrent.ExecutionException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleExecutionException(OrgParticipantsPanel.this, null, ex);
                 }
             }
         };

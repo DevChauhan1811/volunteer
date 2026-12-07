@@ -64,6 +64,7 @@ CREATE TABLE IF NOT EXISTS opportunities (
     rejection_reason TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT chk_opp_capacity CHECK (capacity > 0),
     CONSTRAINT fk_opportunities_org FOREIGN KEY (organization_id)
         REFERENCES organizations(id) ON DELETE RESTRICT,
     INDEX idx_opp_org (organization_id),
@@ -106,6 +107,7 @@ CREATE TABLE IF NOT EXISTS volunteer_hours (
     verification_status ENUM('PENDING', 'APPROVED', 'REJECTED') NOT NULL DEFAULT 'PENDING',
     verified_by BIGINT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_hours_range CHECK (hours_worked > 0 AND hours_worked <= 24),
     CONSTRAINT fk_hours_volunteer FOREIGN KEY (volunteer_id)
         REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT fk_hours_opportunity FOREIGN KEY (opportunity_id)
@@ -152,3 +154,26 @@ CREATE TABLE IF NOT EXISTS system_settings (
     CONSTRAINT fk_settings_user FOREIGN KEY (updated_by)
         REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------------------
+-- 8. View: vw_opportunity_availability
+-- Aggregated real-time slot availability per approved opportunity
+-- --------------------------------------------------------------------
+CREATE OR REPLACE VIEW vw_opportunity_availability AS
+SELECT
+    o.id AS opportunity_id,
+    o.title,
+    o.category,
+    o.event_date,
+    o.location,
+    o.capacity,
+    COUNT(s.id) AS registered_count,
+    GREATEST(0, o.capacity - COUNT(s.id)) AS remaining_slots,
+    org.organization_name
+FROM opportunities o
+JOIN organizations org ON o.organization_id = org.id
+LEFT JOIN signups s
+    ON o.id = s.opportunity_id AND s.registration_status = 'REGISTERED'
+WHERE o.approval_status = 'APPROVED'
+GROUP BY
+    o.id, o.title, o.category, o.event_date, o.location, o.capacity, org.organization_name;

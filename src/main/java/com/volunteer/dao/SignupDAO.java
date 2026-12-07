@@ -82,7 +82,7 @@ public class SignupDAO implements BaseDAO<Signup, Long> {
                     ps.setLong(1, opportunityId);
                     try (ResultSet rs = ps.executeQuery()) {
                         if (!rs.next()) {
-                            throw new DatabaseException("Opportunity #" + opportunityId + " does not exist.");
+                            throw new com.volunteer.exception.ResourceNotFoundException("Opportunity", opportunityId);
                         }
                         capacity = rs.getInt("capacity");
                         approvalStatus = rs.getString("approval_status");
@@ -159,12 +159,15 @@ public class SignupDAO implements BaseDAO<Signup, Long> {
 
                 conn.commit(); // Transaction successful
                 return result;
-            } catch (Exception ex) {
-                conn.rollback(); // Transaction rolled back on any failure
-                if (ex instanceof DuplicateResourceException dre) throw dre;
-                if (ex instanceof CapacityExceededException cee) throw cee;
-                if (ex instanceof DatabaseException dbe) throw dbe;
-                throw new DatabaseException("Transaction failed while registering: " + ex.getMessage(), ex);
+            } catch (DuplicateResourceException | CapacityExceededException | DatabaseException ex) {
+                conn.rollback();
+                throw ex;
+            } catch (com.volunteer.exception.ResourceNotFoundException rnfe) {
+                conn.rollback();
+                throw new DatabaseException(rnfe.getMessage(), rnfe);
+            } catch (SQLException sqle) {
+                conn.rollback();
+                throw new DatabaseException("Transaction failed while registering: " + sqle.getMessage(), sqle);
             } finally {
                 conn.setAutoCommit(true);
             }

@@ -279,10 +279,12 @@ public class OrgOpportunitiesPanel extends JPanel {
                     } else {
                         updateInspector();
                     }
-                } catch (Exception ex) {
+                } catch (InterruptedException ex) {
+                    statusLabel.setText("Load interrupted.");
+                    com.volunteer.view.common.UIExceptionHandler.handleInterruption(OrgOpportunitiesPanel.this, ex);
+                } catch (java.util.concurrent.ExecutionException ex) {
                     statusLabel.setText("Failed loading opportunities.");
-                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                    ToastNotification.showError(OrgOpportunitiesPanel.this, cause.getMessage());
+                    com.volunteer.view.common.UIExceptionHandler.handleExecutionException(OrgOpportunitiesPanel.this, null, ex);
                 }
             }
         };
@@ -326,9 +328,10 @@ public class OrgOpportunitiesPanel extends JPanel {
                     get();
                     ToastNotification.showSuccess(OrgOpportunitiesPanel.this, "Listing cancelled successfully.");
                     loadOpportunitiesAsync();
-                } catch (Exception ex) {
-                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                    ToastNotification.showError(OrgOpportunitiesPanel.this, cause.getMessage());
+                } catch (InterruptedException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleInterruption(OrgOpportunitiesPanel.this, ex);
+                } catch (java.util.concurrent.ExecutionException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleExecutionException(OrgOpportunitiesPanel.this, null, ex);
                 }
             }
         };

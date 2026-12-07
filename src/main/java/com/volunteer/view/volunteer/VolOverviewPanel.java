@@ -145,7 +145,9 @@ public class VolOverviewPanel extends JPanel {
                         if (h.isApproved()) verifiedHours += h.getHoursWorked();
                         if (h.isPending()) pendingHours += h.getHoursWorked();
                     }
-                } catch (Exception ignored) {}
+                } catch (com.volunteer.exception.PlatformException ignored) {
+                    // Display zeroed fallback stats if database metrics cannot be retrieved.
+                }
                 return new int[]{activeSignups, completedEvents};
             }
 

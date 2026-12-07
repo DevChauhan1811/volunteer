@@ -6,6 +6,8 @@ import com.volunteer.exception.ValidationException;
 import com.volunteer.model.Opportunity;
 import com.volunteer.model.User;
 import com.volunteer.model.enums.ApprovalStatus;
+import com.volunteer.service.strategy.OpportunityMatch;
+import com.volunteer.service.strategy.OpportunityScoringStrategy;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -62,4 +64,15 @@ public interface OpportunityService {
      */
     void cancelOpportunity(User initiator, Long opportunityId)
         throws UnauthorizedException, DatabaseException;
+
+    /**
+     * Ranks approved opportunities polymorphically using the supplied {@link OpportunityScoringStrategy}.
+     */
+    List<OpportunityMatch> getRecommendedOpportunities(User user, OpportunityScoringStrategy strategy)
+        throws DatabaseException;
+
+    /**
+     * Scores and sorts an in-memory collection of opportunities using the supplied strategy.
+     */
+    List<OpportunityMatch> rankOpportunities(List<Opportunity> opportunities, User user, OpportunityScoringStrategy strategy);
 }

@@ -216,7 +216,7 @@ public class VolMessagesPanel extends JPanel {
                     // Recipient is the organization's user ID (signup doesn't store org user id directly,
                     // so we use opportunity's organizationId as a proxy - service layer resolves)
                     messageService.sendMessage(volunteerUser, signup.getOpportunityId(), signup.getOpportunityId(), text);
-                } catch (Exception ex) {
+                } catch (com.volunteer.exception.PlatformException ex) {
                     errMsg = ex.getMessage();
                 }
                 return null;
@@ -267,9 +267,12 @@ public class VolMessagesPanel extends JPanel {
                         sendBtn.setEnabled(true);
                         loadConversationAsync();
                     }
-                } catch (Exception ex) {
+                } catch (InterruptedException ex) {
+                    statusLabel.setText("Load interrupted");
+                    com.volunteer.view.common.UIExceptionHandler.handleInterruption(VolMessagesPanel.this, ex);
+                } catch (java.util.concurrent.ExecutionException ex) {
                     statusLabel.setText("Error loading");
-                    ToastNotification.showError(VolMessagesPanel.this, "Failed: " + ex.getMessage());
+                    com.volunteer.view.common.UIExceptionHandler.handleExecutionException(VolMessagesPanel.this, "Failed", ex);
                 }
             }
         }.execute();
@@ -305,8 +308,11 @@ public class VolMessagesPanel extends JPanel {
                     }
                     // Auto-scroll to bottom
                     conversationList.ensureIndexIsVisible(conversationModel.getSize() - 1);
-                } catch (Exception ex) {
-                    conversationModel.addElement("(Could not load messages: " + ex.getMessage() + ")");
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                    conversationModel.addElement("(Message loading interrupted)");
+                } catch (java.util.concurrent.ExecutionException ex) {
+                    conversationModel.addElement("(Could not load messages: " + com.volunteer.view.common.UIExceptionHandler.extractMessage(ex) + ")");
                 }
             }
         }.execute();

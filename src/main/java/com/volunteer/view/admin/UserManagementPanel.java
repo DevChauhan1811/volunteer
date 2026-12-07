@@ -198,10 +198,12 @@ public class UserManagementPanel extends JPanel {
                         });
                     }
                     statusLabel.setText("Showing " + users.size() + " user accounts.");
-                } catch (Exception ex) {
+                } catch (InterruptedException ex) {
+                    statusLabel.setText("Load interrupted.");
+                    com.volunteer.view.common.UIExceptionHandler.handleInterruption(UserManagementPanel.this, ex);
+                } catch (java.util.concurrent.ExecutionException ex) {
                     statusLabel.setText("Failed loading users.");
-                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                    ToastNotification.showError(UserManagementPanel.this, "Error fetching users: " + cause.getMessage());
+                    com.volunteer.view.common.UIExceptionHandler.handleExecutionException(UserManagementPanel.this, "Error fetching users", ex);
                 }
             }
         };
@@ -240,9 +242,10 @@ public class UserManagementPanel extends JPanel {
                     ToastNotification.showSuccess(UserManagementPanel.this,
                         "Account status updated to " + newStatus.name() + " for " + selectedUser.getEmail());
                     loadUsersAsync();
-                } catch (Exception ex) {
-                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                    ToastNotification.showError(UserManagementPanel.this, cause.getMessage());
+                } catch (InterruptedException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleInterruption(UserManagementPanel.this, ex);
+                } catch (java.util.concurrent.ExecutionException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleExecutionException(UserManagementPanel.this, null, ex);
                 }
             }
         };

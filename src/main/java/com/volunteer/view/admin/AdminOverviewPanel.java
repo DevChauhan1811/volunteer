@@ -195,10 +195,12 @@ public class AdminOverviewPanel extends JPanel {
 
                     double hours = ((Number) stats.getOrDefault("totalVerifiedHours", 0.0)).doubleValue();
                     verifiedHoursCard.setValue(String.format("%.1f hrs", hours));
-                } catch (Exception ex) {
+                } catch (InterruptedException ex) {
+                    statusLabel.setText("Stats load interrupted");
+                    com.volunteer.view.common.UIExceptionHandler.handleInterruption(AdminOverviewPanel.this, ex);
+                } catch (java.util.concurrent.ExecutionException ex) {
                     statusLabel.setText("Failed loading stats");
-                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                    ToastNotification.showError(AdminOverviewPanel.this, "Error fetching statistics: " + cause.getMessage());
+                    com.volunteer.view.common.UIExceptionHandler.handleExecutionException(AdminOverviewPanel.this, "Error fetching statistics", ex);
                 }
             }
         };

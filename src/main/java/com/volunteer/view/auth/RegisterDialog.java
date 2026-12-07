@@ -287,9 +287,10 @@ public class RegisterDialog extends JDialog {
                         onSuccessCallback.accept(created.getEmail());
                     }
                     dispose();
-                } catch (Exception ex) {
-                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                    ToastNotification.showError(RegisterDialog.this, cause.getMessage());
+                } catch (InterruptedException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleInterruption(RegisterDialog.this, ex);
+                } catch (java.util.concurrent.ExecutionException ex) {
+                    com.volunteer.view.common.UIExceptionHandler.handleExecutionException(RegisterDialog.this, null, ex);
                 }
             }
         };

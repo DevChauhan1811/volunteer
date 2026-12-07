@@ -1,5 +1,7 @@
 package com.volunteer.model;
 
+import com.volunteer.model.contract.Identifiable;
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Objects;
@@ -8,7 +10,7 @@ import java.util.Objects;
  * Domain entity representing a direct communication message
  * between a volunteer and an organization regarding an opportunity.
  */
-public class Message {
+public class Message implements Identifiable<Long> {
 
     private Long id;
     private Long senderId;

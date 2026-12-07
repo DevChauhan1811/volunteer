@@ -33,6 +33,7 @@ const AppState = {
     totalVerifiedHours: 12.5
   },
   activeCategory: 'All',
+  activeMatchStrategy: 'balanced',
   searchQuery: '',
   locationQuery: '',
   userSignups: [],
@@ -138,9 +139,12 @@ function playSparkleIntro() {
   const splash = document.getElementById('intro-splash');
   if (!splash) return;
 
-  if (splashTimer) clearTimeout(splashTimer);
+  if (splashTimer) {
+    clearTimeout(splashTimer);
+    splashTimer = null;
+  }
 
-  splash.classList.remove('fade-out');
+  splash.classList.remove('splash-hidden', 'fade-out');
   splash.style.display = 'flex';
 
   // Trigger sweep wand animation restart
@@ -160,11 +164,6 @@ function playSparkleIntro() {
     const idx = c.style.getPropertyValue('--char-idx') || '0';
     c.style.animationDelay = `calc(0.12s * ${idx} + 0.2s)`;
   });
-
-  // Automatically fade out and close after 2.9 seconds
-  splashTimer = setTimeout(() => {
-    closeIntroSplash();
-  }, 2900);
 }
 
 function closeIntroSplash() {
@@ -174,10 +173,10 @@ function closeIntroSplash() {
   }
   const splash = document.getElementById('intro-splash');
   if (splash) {
-    splash.classList.add('fade-out');
+    splash.classList.add('splash-hidden');
     setTimeout(() => {
       splash.style.display = 'none';
-    }, 450);
+    }, 650);
   }
 }
 
@@ -207,11 +206,69 @@ document.addEventListener('DOMContentLoaded', () => {
   // Setup modals and forms
   setupModals();
   setupForms();
+  initColorTheme();
 
   // Load initial data
+  checkDatabaseHealth();
   loadPlatformStats();
   loadOpportunities();
 });
+
+// --- RESPONSIVE MOBILE NAV, THEME & DB TELEMETRY ---
+function toggleMobileNav() {
+  const menu = document.getElementById('main-nav-menu');
+  const toggleBtn = document.getElementById('btn-mobile-nav');
+  if (!menu) return;
+  const open = menu.classList.toggle('mobile-open');
+  if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(open));
+}
+
+function closeMobileNav() {
+  const menu = document.getElementById('main-nav-menu');
+  const toggleBtn = document.getElementById('btn-mobile-nav');
+  if (menu) menu.classList.remove('mobile-open');
+  if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+}
+
+function initColorTheme() {
+  const saved = localStorage.getItem('myvolunteer_theme') || 'light';
+  document.documentElement.setAttribute('data-theme', saved);
+  const btn = document.getElementById('btn-theme-toggle');
+  if (btn) btn.textContent = saved === 'dark' ? '☀️' : '🌙';
+}
+
+function toggleColorTheme() {
+  const current = document.documentElement.getAttribute('data-theme') || 'light';
+  const next = current === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('myvolunteer_theme', next);
+  const btn = document.getElementById('btn-theme-toggle');
+  if (btn) btn.textContent = next === 'dark' ? '☀️' : '🌙';
+}
+
+async function checkDatabaseHealth() {
+  const pill = document.getElementById('db-health-pill');
+  const label = document.getElementById('db-health-label');
+  if (!pill || !label) return;
+
+  try {
+    const res = await fetch(`${API_BASE}/health`);
+    if (!res.ok) throw new Error('Health endpoint unavailable');
+    const data = await res.json();
+    if (data.dbConnected) {
+      pill.classList.remove('is-offline');
+      const pool = data.pool || {};
+      label.textContent = `MySQL Live (${data.dbLatencyMs}ms)`;
+      pill.title = `Connected to ${data.databaseName} | Pool: ${pool.activeConnections || 0} active / ${pool.idleConnections || 0} idle`;
+    } else {
+      pill.classList.add('is-offline');
+      label.textContent = 'Demo Mode (DB Offline)';
+    }
+  } catch (e) {
+    pill.classList.add('is-offline');
+    label.textContent = 'Offline Demo Mode';
+  }
+}
 
 // ===================================================================
 // 1. AUTHENTICATION & ROLE PORTAL CONTROLS
@@ -888,11 +945,16 @@ async function loadOpportunities() {
 
   let list = AppState.opportunities;
   if (!list || list.length === 0) {
-    const data = await fetchAPI('/opportunities');
+    const strategy = AppState.activeMatchStrategy || 'balanced';
+    const userIdParam = AppState.currentUser && AppState.currentUser.id ? `&userId=${AppState.currentUser.id}` : '';
+    let data = await fetchAPI(`/opportunities/recommended?strategy=${encodeURIComponent(strategy)}${userIdParam}`);
+    if (!data || !data.success || !Array.isArray(data.opportunities) || data.opportunities.length === 0) {
+      data = await fetchAPI('/opportunities');
+    }
     if (data && data.success && Array.isArray(data.opportunities) && data.opportunities.length > 0) {
-      AppState.opportunities = data.opportunities;
+      AppState.opportunities = applyClientScoringIfMissing(data.opportunities, strategy);
     } else {
-      AppState.opportunities = getFallbackOpportunities();
+      AppState.opportunities = applyClientScoringIfMissing(getFallbackOpportunities(), strategy);
     }
     list = AppState.opportunities;
   }
@@ -927,6 +989,44 @@ function selectCategory(category, chipElement) {
   document.querySelectorAll('.category-chip').forEach(c => c.classList.remove('active'));
   if (chipElement) chipElement.classList.add('active');
   loadOpportunities();
+}
+
+async function selectMatchStrategy(strategyKey, pillElement) {
+  AppState.activeMatchStrategy = strategyKey || 'balanced';
+  document.querySelectorAll('.strategy-pill').forEach(p => p.classList.remove('active'));
+  if (pillElement) pillElement.classList.add('active');
+
+  // Force re-fetch / re-rank under the newly selected polymorphic strategy
+  AppState.opportunities = [];
+  await loadOpportunities();
+}
+
+function applyClientScoringIfMissing(opportunities, strategy) {
+  const scored = opportunities.map(opp => {
+    if (typeof opp.matchScore === 'number' && opp.matchReason) {
+      return opp;
+    }
+    const cap = Math.max(1, opp.capacity || 25);
+    const signed = opp.signedUpCount || 0;
+    const remaining = opp.remainingSlots !== undefined ? opp.remainingSlots : Math.max(0, cap - signed);
+    const fillRatio = signed / cap;
+    const openRatio = remaining / cap;
+
+    let score = 75;
+    let reason = `High-impact ${opp.category || 'Community'} need • ${remaining} slots open`;
+    if (strategy === 'urgency') {
+      score = Math.min(99, Math.round(55 + fillRatio * 40));
+      reason = remaining <= 5 ? `Almost full (${remaining} spots left)` : 'Upcoming community schedule priority';
+    } else if (strategy === 'availability') {
+      score = Math.min(99, Math.round(openRatio * 75 + Math.min(20, remaining)));
+      reason = `${remaining} open volunteer spots available`;
+    } else {
+      score = Math.min(99, Math.round(50 + openRatio * 25 + fillRatio * 20));
+    }
+    return { ...opp, matchScore: score, matchReason: reason };
+  });
+
+  return scored.sort((a, b) => (b.matchScore || 0) - (a.matchScore || 0));
 }
 
 function resetFilters() {
@@ -985,6 +1085,7 @@ function renderOpportunities() {
           <img src="${opp.imageUrl}" alt="${escapeHtml(opp.title)}" class="opp-cover-img" loading="lazy">
           <span class="opp-category-badge">${escapeHtml(opp.category || 'General')}</span>
           <span class="opp-status-badge">✓ Verified Cause</span>
+          ${opp.matchScore ? `<span class="opp-match-badge">⚡ ${opp.matchScore}% Match</span>` : ''}
         </div>
         <div class="opp-body">
           <div class="opp-org-info">
@@ -993,6 +1094,7 @@ function renderOpportunities() {
           </div>
           <h3 class="opp-title">${escapeHtml(opp.title)}</h3>
           <p class="opp-desc">${escapeHtml(opp.description)}</p>
+          ${opp.matchReason ? `<div class="opp-match-reason">${escapeHtml(opp.matchReason)}</div>` : ''}
 
           <div class="opp-meta-list">
             <div class="opp-meta-item">

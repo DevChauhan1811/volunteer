@@ -180,7 +180,7 @@ public class VolMySignupsPanel extends JPanel {
             protected Void doInBackground() {
                 try {
                     signupService.cancelRegistration(volunteerUser, signup.getId());
-                } catch (Exception ex) {
+                } catch (com.volunteer.exception.PlatformException ex) {
                     errMsg = ex.getMessage();
                 }
                 return null;
@@ -230,10 +230,12 @@ public class VolMySignupsPanel extends JPanel {
                     long active = list.stream()
                             .filter(s -> s.getRegistrationStatus() == RegistrationStatus.REGISTERED).count();
                     statusLabel.setText(list.size() + " total  |  " + active + " active");
-                } catch (Exception ex) {
+                } catch (InterruptedException ex) {
+                    statusLabel.setText("Load interrupted");
+                    com.volunteer.view.common.UIExceptionHandler.handleInterruption(VolMySignupsPanel.this, ex);
+                } catch (java.util.concurrent.ExecutionException ex) {
                     statusLabel.setText("Error loading sign-ups");
-                    ToastNotification.showError(VolMySignupsPanel.this,
-                            "Failed to load sign-ups: " + ex.getMessage());
+                    com.volunteer.view.common.UIExceptionHandler.handleExecutionException(VolMySignupsPanel.this, "Failed to load sign-ups", ex);
                 }
             }
         }.execute();

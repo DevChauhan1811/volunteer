@@ -282,7 +282,7 @@ public class VolHoursPanel extends JPanel {
                     record.setDescription(notes.isBlank() ? null : notes);
                     record.setVerificationStatus(VerificationStatus.PENDING);
                     hoursService.submitHours(volunteerUser, record);
-                } catch (Exception ex) {
+                } catch (com.volunteer.exception.PlatformException ex) {
                     errMsg = ex.getMessage();
                 }
                 return null;
@@ -322,7 +322,7 @@ public class VolHoursPanel extends JPanel {
                     hours = hoursService.getHoursByVolunteer(volunteerUser, volunteerUser.getId());
                     signups = signupService.getSignupsByVolunteer(volunteerUser, volunteerUser.getId());
                     totalVerified = hoursService.getTotalVerifiedHours(volunteerUser.getId());
-                } catch (Exception ex) {
+                } catch (com.volunteer.exception.PlatformException ex) {
                     errMsg = ex.getMessage();
                     hours = new ArrayList<>();
                     signups = new ArrayList<>();

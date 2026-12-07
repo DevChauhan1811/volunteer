@@ -36,6 +36,16 @@ public class Volunteer extends User {
     // ====================================================================
 
     @Override
+    public String getPortalKey() {
+        return "volunteer";
+    }
+
+    @Override
+    public String getDashboardTitle() {
+        return "Volunteer Impact Workspace";
+    }
+
+    @Override
     public String getDashboardWelcomeMessage() {
         return "Welcome, " + fullName + "! Discover meaningful causes, register for events, and log your service hours.";
     }
@@ -51,12 +61,6 @@ public class Volunteer extends User {
             "VIEW_VOLUNTEER_HOURS",
             "MESSAGE_ORGANIZATION"
         );
-    }
-
-    @Override
-    public boolean canPerformAction(String actionKey) {
-        if (actionKey == null) return false;
-        return getPermittedCapabilities().contains(actionKey.trim().toUpperCase());
     }
 
     @Override

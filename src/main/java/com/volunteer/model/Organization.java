@@ -36,6 +36,22 @@ public class Organization extends User {
     // ====================================================================
 
     @Override
+    public String getPortalKey() {
+        return "organization";
+    }
+
+    @Override
+    public String getDashboardTitle() {
+        String displayName = (organizationName != null && !organizationName.isBlank()) ? organizationName : fullName;
+        return displayName + " — Partner Portal";
+    }
+
+    @Override
+    public boolean canManageOrganization(Long targetOrganizationId) {
+        return organizationId != null && organizationId.equals(targetOrganizationId);
+    }
+
+    @Override
     public String getDashboardWelcomeMessage() {
         String displayName = (organizationName != null && !organizationName.isBlank()) ? organizationName : fullName;
         return "Welcome, " + displayName + "! Post community opportunities, track participants, and verify service hours.";
@@ -52,12 +68,6 @@ public class Organization extends User {
             "MESSAGE_VOLUNTEERS",
             "UPDATE_ORG_PROFILE"
         );
-    }
-
-    @Override
-    public boolean canPerformAction(String actionKey) {
-        if (actionKey == null) return false;
-        return getPermittedCapabilities().contains(actionKey.trim().toUpperCase());
     }
 
     @Override

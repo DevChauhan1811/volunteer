@@ -21,4 +21,14 @@ public class ValidationException extends PlatformException {
     public String getFieldName() {
         return fieldName;
     }
+
+    @Override
+    public int getHttpStatusCode() {
+        return 400;
+    }
+
+    @Override
+    public String getDomainErrorCode() {
+        return "VALIDATION_ERROR";
+    }
 }

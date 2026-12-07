@@ -11,6 +11,9 @@ import com.volunteer.model.Organization;
 import com.volunteer.model.User;
 import com.volunteer.model.enums.ApprovalStatus;
 import com.volunteer.service.OpportunityService;
+import com.volunteer.service.strategy.CompositeImpactScoringStrategy;
+import com.volunteer.service.strategy.OpportunityMatch;
+import com.volunteer.service.strategy.OpportunityScoringStrategy;
 import com.volunteer.util.ValidationUtil;
 
 import java.time.LocalDate;
@@ -74,7 +77,8 @@ public class OpportunityServiceImpl implements OpportunityService {
             if (capSetting.isPresent()) {
                 maxAllowedCapacity = Integer.parseInt(capSetting.get());
             }
-        } catch (Exception ignored) {
+        } catch (DatabaseException | NumberFormatException ignored) {
+            // Fall back to default maximum capacity when setting is absent or malformed.
         }
         ValidationUtil.validateCapacity(opp.getCapacity(), maxAllowedCapacity);
 
@@ -221,5 +225,30 @@ public class OpportunityServiceImpl implements OpportunityService {
         }
 
         opportunityDAO.updateApprovalStatus(opportunityId, ApprovalStatus.REJECTED, "Cancelled by organization.");
+    }
+
+    @Override
+    public List<OpportunityMatch> getRecommendedOpportunities(User user, OpportunityScoringStrategy strategy)
+            throws DatabaseException {
+        List<Opportunity> approved = opportunityDAO.findApproved(null, null, null, null);
+        return rankOpportunities(approved, user, strategy);
+    }
+
+    @Override
+    public List<OpportunityMatch> rankOpportunities(List<Opportunity> opportunities, User user, OpportunityScoringStrategy strategy) {
+        if (opportunities == null || opportunities.isEmpty()) {
+            return List.of();
+        }
+        OpportunityScoringStrategy activeStrategy = strategy != null ? strategy : new CompositeImpactScoringStrategy();
+        return opportunities.stream()
+                .map(opp -> new OpportunityMatch(
+                        opp,
+                        (int) Math.round(activeStrategy.score(opp, user)),
+                        activeStrategy.getStrategyKey(),
+                        activeStrategy.getDisplayName(),
+                        activeStrategy.getMatchReason(opp, user)
+                ))
+                .sorted()
+                .toList();
     }
 }

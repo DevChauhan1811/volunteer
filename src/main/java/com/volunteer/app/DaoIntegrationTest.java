@@ -114,7 +114,7 @@ public class DaoIntegrationTest {
             System.out.println("==========================================================");
             System.out.println("  ALL JDBC DAO OPERATIONS PASSED WITH ZERO ERRORS!");
             System.out.println("==========================================================");
-        } catch (Exception ex) {
+        } catch (com.volunteer.exception.PlatformException | RuntimeException ex) {
             System.err.println("DAO Integration Test FAILED: " + ex.getMessage());
             ex.printStackTrace();
         } finally {

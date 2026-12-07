@@ -22,4 +22,14 @@ public class CapacityExceededException extends PlatformException {
     public int getCapacity() {
         return capacity;
     }
+
+    @Override
+    public int getHttpStatusCode() {
+        return 409;
+    }
+
+    @Override
+    public String getDomainErrorCode() {
+        return "CAPACITY_EXCEEDED";
+    }
 }

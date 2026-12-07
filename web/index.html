@@ -343,27 +343,42 @@
           <button type="button" class="btn-replay-sparkles" onclick="playSparkleIntro()" title="Replay intro sparkle animation">✨</button>
         </a>
 
+        <!-- Mobile Nav Toggle -->
+        <button type="button" class="btn-mobile-nav-toggle" id="btn-mobile-nav" onclick="toggleMobileNav()" aria-label="Toggle navigation menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+
         <!-- 5 Nav Buttons: Home, Opportunities, How it works, Organizations, Our Impact -->
-        <nav class="nav-menu">
-          <button type="button" class="nav-btn active" id="nav-btn-home" onclick="navToSection('home')">
+        <nav class="nav-menu" id="main-nav-menu">
+          <button type="button" class="nav-btn active" id="nav-btn-home" onclick="navToSection('home'); closeMobileNav();">
             Home
           </button>
-          <button type="button" class="nav-btn" id="nav-btn-opportunities" onclick="navToSection('opportunities')">
+          <button type="button" class="nav-btn" id="nav-btn-opportunities" onclick="navToSection('opportunities'); closeMobileNav();">
             Opportunities
           </button>
-          <button type="button" class="nav-btn" id="nav-btn-how-it-works" onclick="navToSection('how-it-works')">
+          <button type="button" class="nav-btn" id="nav-btn-how-it-works" onclick="navToSection('how-it-works'); closeMobileNav();">
             How It Works
           </button>
-          <button type="button" class="nav-btn" id="nav-btn-organizations" onclick="navToSection('organizations')">
+          <button type="button" class="nav-btn" id="nav-btn-organizations" onclick="navToSection('organizations'); closeMobileNav();">
             Organizations
           </button>
-          <button type="button" class="nav-btn" id="nav-btn-our-impact" onclick="navToSection('our-impact')">
+          <button type="button" class="nav-btn" id="nav-btn-our-impact" onclick="navToSection('our-impact'); closeMobileNav();">
             Our Impact
           </button>
         </nav>
 
-        <!-- Right Side: User Controls & Logout -->
+        <!-- Right Side: DB Health, Theme Toggle, User Controls & Logout -->
         <div class="header-actions">
+          <div class="db-status-pill" id="db-health-pill" title="Live MySQL JDBC Connection & Pool Status">
+            <span class="db-dot"></span>
+            <span id="db-health-label">Checking DB...</span>
+          </div>
+
+          <button type="button" class="btn-theme-toggle" id="btn-theme-toggle" onclick="toggleColorTheme()" title="Switch Light / Dark theme" aria-label="Toggle color theme">
+            🌙
+          </button>
           
           <!-- Current Active Profile Pill -->
           <div class="user-profile-badge" id="header-user-badge">
@@ -529,6 +544,19 @@
               <button class="category-chip" data-category="Disaster Relief" onclick="selectCategory('Disaster Relief', this)">🚨 Disaster Relief</button>
               <button class="category-chip" data-category="Animal Welfare" onclick="selectCategory('Animal Welfare', this)">🐾 Animal Welfare</button>
               <button class="category-chip" data-category="Conservation" onclick="selectCategory('Conservation', this)">🌊 Conservation</button>
+            </div>
+
+            <!-- Polymorphic Smart Match Strategy Selector -->
+            <div class="strategy-bar-row">
+              <div class="strategy-bar-label">
+                <span class="strategy-spark">⚡</span>
+                <span>Smart Match Ranking Strategy:</span>
+              </div>
+              <div class="strategy-pills" role="group" aria-label="Smart Match Strategy">
+                <button type="button" class="strategy-pill active" data-strategy="balanced" onclick="selectMatchStrategy('balanced', this)">Balanced Impact</button>
+                <button type="button" class="strategy-pill" data-strategy="urgency" onclick="selectMatchStrategy('urgency', this)">Urgency First</button>
+                <button type="button" class="strategy-pill" data-strategy="availability" onclick="selectMatchStrategy('availability', this)">High Availability</button>
+              </div>
             </div>
           </div>
 
